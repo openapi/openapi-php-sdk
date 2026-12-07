@@ -93,6 +93,17 @@ $response = $client->delete($url);
 $response = $client->patch($url, $payload);
 ```
 
+### Using a proxy
+
+Behind a corporate network? Pass a proxy URL as the third argument (or set the `OPENAPI_PROXY` environment variable). It is used by the default cURL transport, and `OauthClient` accepts it as its fourth argument.
+
+```php
+$client = new Client($token, null, 'http://proxy.internal:8080');
+$oauth = new OauthClient($username, $apikey, false, 'http://proxy.internal:8080');
+```
+
+If you inject your own transport (for example a Guzzle client), configure the proxy on that client instead.
+
 ## Architecture
 
 This SDK follows a minimal approach with only essential components:
