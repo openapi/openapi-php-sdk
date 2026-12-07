@@ -12,13 +12,21 @@ class Client
     private HttpTransportInterface|PsrClientInterface $transport;
     private ?string $baseUrl = null;
 
-    public function __construct(?string $token = null, HttpTransportInterface|PsrClientInterface|null $transport = null)
-    {
+    /**
+     * @param string|null $proxy Proxy URL for the default cURL transport (e.g. http://proxy.internal:8080).
+     *                           Falls back to the OPENAPI_PROXY environment variable. Ignored when a custom
+     *                           transport is injected: configure the proxy on that client instead.
+     */
+    public function __construct(
+        ?string $token = null,
+        HttpTransportInterface|PsrClientInterface|null $transport = null,
+        ?string $proxy = null
+    ) {
         $this->token = $token ?? getenv('OPEN_API_TOKEN');
         if (getenv('OPENAPI_BASE_URL')) {
             $this->baseUrl = getenv('OPENAPI_BASE_URL');
         }
-        $this->transport = $transport ?? new CurlTransport($this->token);
+        $this->transport = $transport ?? new CurlTransport($this->token, $proxy ?? (getenv('OPENAPI_PROXY') ?: null));
     }
 
     /**

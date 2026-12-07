@@ -7,7 +7,8 @@ use Openapi\Interfaces\HttpTransportInterface;
 final class CurlTransport implements HttpTransportInterface
 {
     public function __construct(
-        private ?string $token = null
+        private ?string $token = null,
+        private ?string $proxy = null
     ) {
     }
 
@@ -33,6 +34,10 @@ final class CurlTransport implements HttpTransportInterface
                 'Authorization: Bearer ' . $this->token,
             ],
         ]);
+
+        if ($this->proxy !== null && $this->proxy !== '') {
+            curl_setopt($ch, CURLOPT_PROXY, $this->proxy);
+        }
 
         if ($payload && in_array($method, ['POST', 'PUT', 'PATCH'], true)) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, is_string($payload) ? $payload : json_encode($payload));

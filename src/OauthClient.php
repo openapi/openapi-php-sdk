@@ -7,12 +7,14 @@ class OauthClient
     private string $url;
     private string $username;
     private string $apikey;
+    private ?string $proxy;
 
     public const OAUTH_BASE_URL = 'https://oauth.openapi.it';
     public const TEST_OAUTH_BASE_URL = 'https://test.oauth.openapi.it';
 
-    public function __construct(?string $username = null, ?string $apikey = null, bool $test = false)
+    public function __construct(?string $username = null, ?string $apikey = null, bool $test = false, ?string $proxy = null)
     {
+        $this->proxy = $proxy ?? (getenv('OPENAPI_PROXY') ?: null);
         $this->username = $username ?? getenv('OPENAPI_OAUTH_USERNAME');
         $this->apikey = $apikey ?? getenv('OPENAPI_OAUTH_APIKEY');
         $this->url = $test
@@ -80,6 +82,10 @@ class OauthClient
 
         if ($body && in_array($method, ['POST', 'PUT'])) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, json_encode($body));
+        }
+
+        if ($this->proxy !== null && $this->proxy !== '') {
+            curl_setopt($ch, CURLOPT_PROXY, $this->proxy);
         }
 
         $response = curl_exec($ch);
